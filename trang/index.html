@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#14624b">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'self';style-src 'unsafe-inline';connect-src 'self';img-src 'self' data:;base-uri 'none';form-action 'none'">
@@ -11,23 +12,25 @@
 <link rel="apple-touch-icon" sizes="180x180" href="bieu-tuong.png">
 <meta name="apple-mobile-web-app-title" content="Chỉ báo">
 <style>
-:root{--nen:#f3f5f4;--mat:#fff;--chu:#17211d;--mo:#5b6963;--ke:#d9dfdc;--chinh:#0d5c4a;--chinh-nhat:#e2efeb;--tang:#0f7a43;--tang-nen:#e3f3e9;--giam:#b3261e;--giam-nen:#fbe9e7;--giua:#7a5a00;--giua-nen:#fbf1d6;color-scheme:light}
-@media (prefers-color-scheme:dark){:root{--nen:#121715;--mat:#1b2220;--chu:#e6ece9;--mo:#9aa8a2;--ke:#323c38;--chinh:#6cc7ae;--chinh-nhat:#20342e;--tang:#6fd09a;--tang-nen:#1b3526;--giam:#f1948c;--giam-nen:#3d2220;--giua:#e2c069;--giua-nen:#382f17;color-scheme:dark}}
+:root{--nen:#07271f;--mat:#0f3a2e;--chu:#f3f7f5;--mo:#bfd9ce;--ke:#235a48;--chinh:#b794ff;--chinh-nhat:#3d2a78;--tang:#7ee2a8;--tang-nen:#14513a;--giam:#ffa399;--giam-nen:#53282b;--giua:#d9c2ff;--giua-nen:#3d2a78;color-scheme:dark}
 *{box-sizing:border-box}
-body{margin:0;background:var(--nen);color:var(--chu);font:16px/1.5 system-ui,"Segoe UI",sans-serif}
+html{background:var(--nen)}
+body{margin:0;min-height:100vh;background:radial-gradient(120% 60vh at 50% 0,#14624b,#0b3b2e 55%,var(--nen)) no-repeat var(--nen);color:var(--chu);font:16px/1.5 system-ui,"Segoe UI",sans-serif}
 main{max-width:1040px;margin:0 auto;padding:20px 16px 60px}
 button,input{font:inherit;color:inherit}
 button{cursor:pointer;border:1px solid var(--ke);background:var(--mat);border-radius:6px;padding:8px 13px;min-height:42px}
 button[aria-pressed=true]{background:var(--chinh-nhat);border-color:var(--chinh);font-weight:600}
 button:disabled{opacity:.5}
 :focus-visible{outline:2px solid var(--chinh);outline-offset:2px}
-.chinh{background:var(--chinh);border-color:var(--chinh);color:var(--mat);font-weight:600}
+.chinh{background:linear-gradient(#8340e8,#6d28d9);border-color:#a06bff;color:#fff;font-weight:600}
 h1{font-size:22px;margin:0 0 4px}
+.dau{display:flex;gap:14px;align-items:center;margin-bottom:14px}.dau img{width:60px;height:60px;border-radius:14px;flex:none}
+.khoa img{display:block;width:104px;height:104px;border-radius:24px;margin:0 auto 18px}.khoa h1{text-align:center}
 .mo{color:var(--mo)}.nho{font-size:14px}.up{color:var(--tang)}.down{color:var(--giam)}
 .khoa{max-width:360px;margin:12vh auto 0}
 .khoa input[type=password]{width:100%;padding:11px 12px;border:1px solid var(--ke);border-radius:6px;background:var(--mat);margin:4px 0 12px}
 .khoa label{display:block}.khoa .chinh{width:100%;margin-top:14px}
-.nhan{display:inline-block;padding:1px 8px;border-radius:4px;font-size:14px;background:var(--nen);color:var(--mo)}
+.nhan{display:inline-block;padding:1px 8px;border-radius:4px;font-size:14px;background:var(--ke);color:var(--mo)}
 .tot{background:var(--tang-nen);color:var(--tang)}.xau{background:var(--giam-nen);color:var(--giam)}.giua{background:var(--giua-nen);color:var(--giua)}
 .bao{padding:10px 14px;border-radius:6px;margin:12px 0;background:var(--giua-nen);color:var(--giua)}
 .hang{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
@@ -37,6 +40,7 @@ table{border-collapse:collapse;width:100%}
 th,td{text-align:left;vertical-align:top;padding:9px 12px;border-bottom:1px solid var(--ke)}
 tr:last-child>td{border-bottom:0}th{font-size:14px;color:var(--mo);font-weight:600;white-space:nowrap}
 .n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+::placeholder{color:var(--mo);opacity:.8}.o-ma{white-space:nowrap}
 .ma{font-weight:700;font-size:18px;color:inherit}
 details{background:var(--mat);border:1px solid var(--ke);border-radius:8px;margin-top:14px;padding:10px 14px}summary{cursor:pointer;font-weight:600}
 @media (max-width:760px){

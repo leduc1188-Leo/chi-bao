@@ -19,6 +19,7 @@ const hien = (...x) => $("noi").replaceChildren(...x.flat(Infinity).filter(Boole
 const so = x => x.toLocaleString("vi-VN", {maximumFractionDigits: 0});
 const ngay = s => { const [y, m, d] = s.split("-"); return d + "/" + m + (y === S.d.den.slice(0, 4) ? "" : "/" + y); };
 const pt = x => (x > 0 ? "+" : x < 0 ? "−" : "") + Math.abs(x).toLocaleString("vi-VN", {minimumFractionDigits: 1, maximumFractionDigits: 1}) + "%";
+const logo = () => e("img", {src: "bieu-tuong.png", alt: "LMĐ"});
 const nhan = x => e("span", {class: "nhan " + x[1]}, x[0]);
 
 /* ---------- khóa ---------- */
@@ -49,7 +50,7 @@ function veKhoa(loi) {
     try { S.d = await giai(k); } catch { return veKhoa("Mật khẩu không đúng."); }
     if (nho.checked) await kho(s => s.put(k, "khoa")).catch(() => {});
     ve();
-  }}, e("h1", {}, "Chỉ báo"), loi && e("p", {class: "down", role: "alert"}, loi), e("label", {for: "mk"}, "Mật khẩu"), o,
+  }}, logo(), e("h1", {}, "Chỉ báo"), loi && e("p", {class: "down", role: "alert"}, loi), e("label", {for: "mk"}, "Mật khẩu"), o,
     e("label", {}, nho, " Nhớ trên thiết bị này"), e("p", {class: "mo nho"}, "Chỉ bật trên điện thoại hoặc máy của riêng bạn."), n));
   o.focus();
 }
@@ -85,7 +86,7 @@ function veBang() {
 function ve() {
   const d = S.d, v = d.vnindex, cu = Math.floor((Date.now() - Date.parse(d.den + "T15:00:00+07:00")) / 864e5);
   if (!S.loc) S.loc = d.ds.some(LOC.cb[1]) ? "cb" : "het";
-  hien(e("h1", {}, "Chỉ báo EMA 34"), e("p", {class: "mo", style: "margin:0"}, "Giá đóng cửa " + d.den.split("-").reverse().join("/") + ", tính lúc " + d.tao_luc.slice(11) + " " + d.tao_luc.slice(0, 10).split("-").reverse().join("/")),
+  hien(e("header", {class: "dau"}, logo(), e("div", {}, e("h1", {}, "Chỉ báo EMA 34"), e("p", {class: "mo nho", style: "margin:0"}, "Giá đóng cửa " + d.den.split("-").reverse().join("/") + ", tính lúc " + d.tao_luc.slice(11) + " " + d.tao_luc.slice(0, 10).split("-").reverse().join("/")))),
     cu >= 4 && e("p", {class: "bao"}, "Dữ liệu đã " + cu + " ngày chưa mới. Nếu không phải kỳ nghỉ, việc cập nhật tự động đang lỗi."),
     e("p", {}, e("b", {}, "VN-Index "), v.gia.toLocaleString("vi-VN") + " ", nhan(XU[v.ema34.xu_huong] || ["Thiếu dữ liệu", ""]), e("span", {class: "nho mo"}, " " + ["W", "D", "M"].filter(f => v.ema34.cach[f] != null).map(f => f + " " + pt(v.ema34.cach[f])).join(" · "))),
     d.thieu.length > 0 && e("p", {class: "nho down"}, "Không có giá: " + d.thieu.join(", ")),
