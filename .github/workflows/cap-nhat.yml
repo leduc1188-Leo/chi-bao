@@ -1,0 +1,43 @@
+name: Cap nhat chi bao
+on:
+  schedule:            # giờ UTC: 15:37, 17:07 và 20:07 giờ Việt Nam, thứ Hai đến thứ Sáu
+    - cron: "37 8 * * 1-5"
+    - cron: "7 10 * * 1-5"
+    - cron: "7 13 * * 1-5"
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: trang
+  cancel-in-progress: false
+jobs:
+  cap-nhat:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.dang.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Tinh va ma hoa
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 tao_du_lieu.py > "$RUNNER_TEMP/kq.json"
+          node khoa.mjs trang/du_lieu.json < "$RUNNER_TEMP/kq.json"
+          rm -f "$RUNNER_TEMP/kq.json"
+        env:
+          DANH_SACH: ${{ secrets.DANH_SACH }}
+          MAT_KHAU: ${{ secrets.MAT_KHAU }}
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: trang
+      - id: dang
+        uses: actions/deploy-pages@v5

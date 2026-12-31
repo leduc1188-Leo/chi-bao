@@ -1,0 +1,3 @@
+# Ngày nghỉ giao dịch, mỗi dòng một ngày YYYY-MM-DD. Thứ Bảy, Chủ nhật đã tự bỏ.
+# Thêm lịch nghỉ Tết và các lễ khác khi Sở công bố.
+2027-01-01

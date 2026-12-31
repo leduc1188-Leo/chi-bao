@@ -1,0 +1,4 @@
+__pycache__/
+*.pyc
+trang/du_lieu.json
+xem_thu/
