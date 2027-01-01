@@ -50,14 +50,6 @@ def tai(ma, den):
     return loi
 
 
-def tinh(ma, dong, ke):
-    k, gan = {f: C.tinh_khung(dong, f, ke) for f in ("D", "W", "M")}, dong[-20:]
-    return {"ma": ma, "ngay": dong[-1][0], "gia": round(dong[-1][6] * (1 if ma == C.CHI_SO else 1000), 2),
-            "gtgd": None if ma == C.CHI_SO else round(sum(r[5] * r[6] for r in gan) / len(gan) / 1e6, 2),
-            "ema34": C.tom_ema34(dong, ke),
-            "khung": {f: {x: v.get(x) for x in ("vam", "rsi", "stoch", "tam_giac")} for f, v in k.items()}}
-
-
 def gon(x):
     """Bớt số lẻ cho tệp nhẹ."""
     if isinstance(x, float):
@@ -66,7 +58,7 @@ def gon(x):
 
 
 def sang_loc(gia, ma, ke, cuoi, nay):
-    """Kết quả sàng lọc từng mã; lỗi tải P/B thì trả rỗng để phần EMA 34 vẫn được đăng."""
+    """Kết quả sàng lọc từng mã; lỗi tải P/B cả ba lần thì dừng để trang giữ số cũ."""
     with tempfile.TemporaryDirectory() as t:
         o, p = Path(t) / "ohlc", Path(t) / "dinh_gia"
         o.mkdir()
@@ -81,7 +73,7 @@ def sang_loc(gia, ma, ke, cuoi, nay):
                 print("P/B lỗi", type(e).__name__, file=sys.stderr)
                 time.sleep(3 * lan + 2)
         else:
-            return {}
+            dung("không tải được P/B")
         try:
             SL.cap_nhat_nganh(p.parent / "nganh.json", p, ma)
         except (OSError, ValueError, KeyError, TypeError) as e:
@@ -103,12 +95,11 @@ def main():
         dung(f"không tải được giá của {len(hong) or 1} mã ({', '.join(sorted(set(hong))) or 'không có dữ liệu chỉ số'})")
     cuoi = gia[C.CHI_SO][-1][0]
     ke = phien_sau(cuoi)
-    kq = {m: tinh(m, d, ke) for m, d in gia.items() if d}
     sl = sang_loc(gia, ma, ke, cuoi, nay)
-    ds = [{**kq[m], "sl": sl.get(m)} for m in ma if m in kq]
-    json.dump({"den": cuoi, "tao_luc": nay.strftime("%Y-%m-%d %H:%M"), "vnindex": kq[C.CHI_SO], "ds": ds,
-               "thieu": [m for m in ma if m not in kq]}, sys.stdout, ensure_ascii=False)
-    print(f"Xong: {len(ds)}/{len(ma)} mã, sàng lọc {len(sl)}, giá đến {cuoi}", file=sys.stderr)
+    ds = [{"ma": m, "ngay": x["ngay"], "gia": x["gia_dong"], "gtgd": x["gtgd"], "sl": x} for m, x in sl.items()]
+    json.dump({"den": cuoi, "tao_luc": nay.strftime("%Y-%m-%d %H:%M"), "ds": ds,
+               "thieu": [m for m in ma if m not in sl]}, sys.stdout, ensure_ascii=False)
+    print(f"Xong: {len(ds)}/{len(ma)} mã, giá đến {cuoi}", file=sys.stderr)
 
 
 if __name__ == "__main__":
