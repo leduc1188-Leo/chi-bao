@@ -43,7 +43,13 @@ tr:last-child>td{border-bottom:0}th{font-size:14px;color:var(--mo);font-weight:6
 ::placeholder{color:var(--mo);opacity:.8}.o-ma{white-space:nowrap}
 .ma{font-weight:700;font-size:18px;color:inherit}
 details{background:var(--mat);border:1px solid var(--ke);border-radius:8px;margin-top:14px;padding:10px 14px}summary{cursor:pointer;font-weight:600}
+.man{flex:1;max-width:220px}.tich_cuc{background:var(--tang-nen);color:var(--tang)}.canh_bao,.tranh{background:var(--giam-nen);color:var(--giam)}.dieu_kien{background:var(--giua-nen);color:var(--giua)}
+.the{background:var(--mat);border:1px solid var(--ke);border-radius:8px;padding:14px;margin-top:10px}.the details{border:0;padding:0;margin-top:10px;background:none}.the summary{font-weight:400;color:var(--chinh);font-size:14px}
+.the-dau{display:grid;grid-template-columns:auto 1fr auto;gap:16px;margin-bottom:10px}.the-pb{text-align:right}
+.bi{display:grid;grid-template-columns:repeat(3,1fr);gap:10px 20px;font-size:14px;font-variant-numeric:tabular-nums}.bi>div{min-width:0}
+.luoi{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px 20px;margin-top:10px;font-size:14px}.pe{margin-top:6px;padding-top:6px;border-top:1px solid var(--ke)}
 @media (max-width:760px){
+  .bi{grid-template-columns:1fr}
   thead{display:none}table,tbody{display:block}
   tr{display:grid;grid-template-columns:repeat(3,1fr);gap:8px 10px;padding:14px;border-bottom:1px solid var(--ke)}tr:last-child{border-bottom:0}
   td{border:0;padding:0}td.n{text-align:left}td.n[data-n]::before{content:attr(data-n);display:block;font-size:13px;color:var(--mo)}
@@ -52,5 +58,5 @@ details{background:var(--mat);border:1px solid var(--ke);border-radius:8px;margi
 }
 </style>
 </head>
-<body><main id="noi"><p class="mo">Đang mở…</p></main><noscript>Trang này cần bật JavaScript.</noscript><script src="app.js"></script></body>
+<body><main id="noi"><p class="mo">Đang mở…</p></main><noscript>Trang này cần bật JavaScript.</noscript><script src="sang_loc.js"></script><script src="app.js"></script></body>
 </html>

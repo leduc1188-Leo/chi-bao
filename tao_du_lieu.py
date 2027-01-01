@@ -9,11 +9,13 @@ import json
 import os
 import re
 import sys
+import tempfile
 import time
 import urllib.error
 from pathlib import Path
 
 import chi_bao as C
+import sang_loc as SL
 
 VN = dt.timezone(dt.timedelta(hours=7))
 GOC = Path(__file__).resolve().parent
@@ -56,6 +58,38 @@ def tinh(ma, dong, ke):
             "khung": {f: {x: v.get(x) for x in ("vam", "rsi", "stoch", "tam_giac")} for f, v in k.items()}}
 
 
+def gon(x):
+    """Bớt số lẻ cho tệp nhẹ."""
+    if isinstance(x, float):
+        return round(x, 4)
+    return {k: gon(v) for k, v in x.items()} if isinstance(x, dict) else [gon(v) for v in x] if isinstance(x, (list, tuple)) else x
+
+
+def sang_loc(gia, ma, ke, cuoi, nay):
+    """Kết quả sàng lọc từng mã; lỗi tải P/B thì trả rỗng để phần EMA 34 vẫn được đăng."""
+    with tempfile.TemporaryDirectory() as t:
+        o, p = Path(t) / "ohlc", Path(t) / "dinh_gia"
+        o.mkdir()
+        for m, d in gia.items():
+            if d:
+                C._ghi(o / f"{m}.json", {"ma": m, "dong": d})
+        for lan in range(3):
+            try:
+                SL.cap_nhat(p, ma, nay)
+                break
+            except (OSError, ValueError, KeyError, TypeError) as e:
+                print("P/B lỗi", type(e).__name__, file=sys.stderr)
+                time.sleep(3 * lan + 2)
+        else:
+            return {}
+        try:
+            SL.cap_nhat_nganh(p.parent / "nganh.json", p, ma)
+        except (OSError, ValueError, KeyError, TypeError) as e:
+            print("P/E ngành lỗi", type(e).__name__, file=sys.stderr)
+        s = SL.SangLoc(o, p)
+        return {m: gon(x) for m in ma if (x := s.lay(m, ke, cuoi))}
+
+
 def main():
     ma, nay = danh_sach(os.environ.get("DANH_SACH", "")), dt.datetime.now(VN)
     if not ma:
@@ -70,10 +104,11 @@ def main():
     cuoi = gia[C.CHI_SO][-1][0]
     ke = phien_sau(cuoi)
     kq = {m: tinh(m, d, ke) for m, d in gia.items() if d}
-    ds = [kq[m] for m in ma if m in kq]
+    sl = sang_loc(gia, ma, ke, cuoi, nay)
+    ds = [{**kq[m], "sl": sl.get(m)} for m in ma if m in kq]
     json.dump({"den": cuoi, "tao_luc": nay.strftime("%Y-%m-%d %H:%M"), "vnindex": kq[C.CHI_SO], "ds": ds,
                "thieu": [m for m in ma if m not in kq]}, sys.stdout, ensure_ascii=False)
-    print(f"Xong: {len(ds)}/{len(ma)} mã, giá đến {cuoi}", file=sys.stderr)
+    print(f"Xong: {len(ds)}/{len(ma)} mã, sàng lọc {len(sl)}, giá đến {cuoi}", file=sys.stderr)
 
 
 if __name__ == "__main__":
