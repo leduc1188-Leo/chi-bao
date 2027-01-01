@@ -1,6 +1,6 @@
 "use strict";
 const $ = id => document.getElementById(id);
-const S = {goi: null, d: null, tim: "", locSl: null};
+const S = {goi: null, d: null, tim: "", locSl: null, toi: false, nd: false};
 
 // Mọi nội dung đều đưa vào trang dưới dạng chữ, không bao giờ là HTML
 function e(the, tt, ...con) {
@@ -56,15 +56,17 @@ function oMa(x) {
   return e("div", {}, e("a", {class: "ma", href: "https://www.tradingview.com/chart/?symbol=" + encodeURIComponent(x.ma), target: "_blank", rel: "noopener noreferrer", title: "Mở " + x.ma + " trên TradingView"}, x.ma), e("div", {class: "nho"}, so(x.gia) + " đ"), x.ngay < S.d.den && e("div", {class: "nho down"}, "giá cũ " + ngay(x.ngay)));
 }
 function ve() {
-  const d = S.d, ds = d.ds.filter(x => x.sl), cu = Math.floor((Date.now() - Date.parse(d.den + "T15:00:00+07:00")) / 864e5);
+  const d = S.d, moi = d.ds.filter(x => x.sl), ds = moi.filter(x => !S.toi || x.toi), cu = Math.floor((Date.now() - Date.parse(d.den + "T15:00:00+07:00")) / 864e5);
   if (!S.locSl) S.locSl = ds.some(x => x.sl.buoc === 3) ? "qua" : "het";
   hien(e("header", {class: "dau"}, logo(), e("div", {}, e("h1", {}, "Sàng lọc"), e("p", {class: "mo nho", style: "margin:0"}, "Giá đóng cửa " + d.den.split("-").reverse().join("/") + ", tính lúc " + d.tao_luc.slice(11) + " " + d.tao_luc.slice(0, 10).split("-").reverse().join("/")))),
     cu >= 4 && e("p", {class: "bao"}, "Dữ liệu đã " + cu + " ngày chưa mới. Nếu không phải kỳ nghỉ, việc cập nhật tự động đang lỗi."),
     d.thieu.length > 0 && e("p", {class: "nho down"}, "Không có giá: " + d.thieu.join(", ")),
+    moi.some(x => !x.toi) && e("div", {class: "hang", role: "group", "aria-label": "Danh sách mã"}, [[false, "Mọi mã"], [true, "Mã của tôi"]].map(([k, t]) => e("button", {"aria-pressed": String(S.toi === k), onclick: () => { S.toi = k; S.tim = ""; ve(); }}, t + " " + (k ? moi.filter(x => x.toi) : moi).length))),
     e("div", {class: "hang"}, Object.entries(LOCSL).map(([k, [t, f]]) => e("button", {"data-loc": k, onclick: () => { S.locSl = k; S.tim = $("tim").value = ""; veSl(); }}, t + " " + ds.filter(f).length)),
+      ds.some(x => x.nd) && e("button", {"aria-pressed": String(S.nd), onclick: () => { S.nd = !S.nd; ve(); }}, "Có nhận định tích cực"),
       e("input", {id: "tim", placeholder: "Tìm mã", "aria-label": "Tìm mã", autocomplete: "off", autocapitalize: "characters", oninput: x => { S.tim = x.target.value.trim().toUpperCase(); veSl(); }})),
     e("div", {id: "bang"}), docSl(),
-    e("p", {}, e("button", {onclick: async () => { await kho(s => s.delete("khoa")).catch(() => {}); S.d = S.locSl = null; S.tim = ""; veKhoa(); }}, "Khóa lại và quên thiết bị này")));
+    e("p", {}, e("button", {onclick: async () => { await kho(s => s.delete("khoa")).catch(() => {}); S.d = S.locSl = null; S.tim = ""; S.toi = S.nd = false; veKhoa(); }}, "Khóa lại và quên thiết bị này")));
   veSl();
 }
 (async () => {

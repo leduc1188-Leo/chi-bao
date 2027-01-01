@@ -63,21 +63,44 @@ function tomBi(ds) {
   return e("div", {class: "the", style: "padding:12px 16px"}, e("b", {}, "Cảnh báo chấm bi"), d.length ? d.map(([c, y]) => e("div", {style: "margin-top:6px"}, e("span", {class: "nhan " + BI[c][1]}, BI[c][0]), " ", y.map(([x, k], i) => [i ? ", " : "", e("b", {}, x.ma), " " + k.join("+")]))) : e("div", {class: "mo"}, "Không có mã nào trong danh sách này gần hoặc đang xuyên qua chấm."));
 }
 
+// Nhận định: [hướng, tên báo cáo, ngày lập, ngày số liệu, tóm tắt, mức cắt lỗ] và [sắc, mã bản tin, câu tóm tắt]
+const HUONG = {tich_cuc: "Tích cực", dieu_kien: "Có điều kiện", trung_lap: "Trung lập", tranh: "Thận trọng"};
+const SAC = {tich_cuc: "Tích cực", canh_bao: "Cảnh báo", trung_tinh: "Trung tính", trai_chieu: "Trái chiều"};
+const CA = {sang: "sáng", trua: "trưa", chieu: "chiều"};
+const cachNgay = n => Math.round((Date.parse(S.d.den) - Date.parse(n)) / 864e5);
+const btGan = y => y.nd ? y.nd.bt.filter(b => cachNgay(b[1].slice(0, 10)) <= 30) : [];
+const duoiCl = (y, b) => b[5] && y.gia < b[5];
+const coTot = y => !!y.nd && (y.nd.bc.some(b => b[0] === "tich_cuc") || btGan(y).some(b => b[0] === "tich_cuc"));
+function nhanNd(y) {
+  if (!y.nd) return null;
+  const bc = y.nd.bc, bt = btGan(y), a = bc.filter(b => b[0] === "tich_cuc").length, t = bt.filter(b => b[0] === "tich_cuc").length, x = bc.filter(b => b[0] === "tranh").length + bt.filter(b => b[0] === "canh_bao" || b[0] === "trai_chieu").length;
+  const n = (c, s) => e("span", {class: "nhan " + c}, s), ds = [a > 0 && n("tich_cuc", a + " báo cáo tích cực"), t > 0 && n("tich_cuc", t + " bản tin tích cực"), x > 0 && n("tranh", x + " ý kiến thận trọng"), bc.some(b => duoiCl(y, b)) && n("tranh", "Dưới mức cắt lỗ của báo cáo")].filter(Boolean);
+  return ds.length > 0 && e("div", {class: "nhan-nd"}, ds);
+}
+function oNd(y) {
+  if (!y.nd) return null;
+  const bt = btGan(y), n = (c, s) => e("span", {class: "nhan " + c}, s);
+  const ds = [...y.nd.bc.map(b => { const cu = b[3] || b[2], tuoi = cu ? cachNgay(cu) : 0; return e("div", {}, n(b[0], HUONG[b[0]]), " ", e("b", {}, b[1]), e("span", {class: "mo"}, " · " + (b[2] ? "lập " + ngay(b[2]) : "không ghi ngày") + (tuoi > 30 ? ", số liệu đã " + tuoi + " ngày" : "")), " · " + b[4], duoiCl(y, b) && [" ", n("tranh", "Giá dưới mức cắt lỗ " + so(b[5]) + " đ")]); }),
+    ...bt.map(b => e("div", {}, n(b[0], SAC[b[0]]), " ", e("b", {}, "Bản tin " + CA[b[1].slice(11)] + " " + ngay(b[1].slice(0, 10))), " · " + b[2]))];
+  return ds.length > 0 && e("details", {}, e("summary", {}, "Báo cáo và bản tin (" + ds.length + ")"), e("div", {class: "nd"}, ds));
+}
+
 const LOCSL = {qua: ["Qua 3 bước", x => x.sl.buoc === 3], b3: ["Dừng bước 3", x => x.sl.buoc === 2], b2: ["Dừng bước 2", x => x.sl.buoc === 1], b1: ["Dừng bước 1", x => x.sl.buoc === 0], het: ["Tất cả", () => true]};
 function theSl(y) {
   const x = y.sl, tb = x.pb_moc && x.pb_moc.tb, o = (t, ...c) => e("div", {}, e("div", {class: "nho mo"}, t), ...c);
   return e("article", {class: "the"}, e("div", {class: "the-dau"}, oMa(y), e("div", {}, nhanXh(x.xu_huong), x.ly_do ? e("div", {class: "nho mo"}, "Dừng ở bước " + (x.buoc + 1) + ": " + DUNG[x.ly_do]) : e("div", {class: "nho up"}, "Qua 3 bước")),
       e("div", {class: "nho the-pb"}, x.pb && [e("div", {}, "P/B ", e("b", {class: tb == null ? "" : x.pb.gia_tri > tb ? "down" : "up"}, so2(x.pb.gia_tri))), tb != null && e("div", {class: "mo"}, "TB 5 năm " + so2(tb))])),
-    oBi(x),
+    nhanNd(y), oBi(x), oNd(y),
     e("details", {}, e("summary", {}, "Định giá, xu hướng, nhịp đếm"), e("div", {class: "luoi"}, o("Định giá", oPb(x)), o("Xu hướng", oXuHuong(x)), o("Nhịp đếm và SC (tham khảo)", oDem(x), oSc(x)), o("Thời điểm (tham khảo)", oThoiDiem(x)), o("Giao dịch", x.gtgd.toLocaleString("vi-VN", {maximumFractionDigits: 1}) + " tỷ đồng/phiên"))), mocGia(x));
 }
 function veSl() {
-  const pv = y => y.sl.pb && y.sl.pb.phan_vi != null ? y.sl.pb.phan_vi : 101, t = S.tim, ds = S.d.ds.filter(y => y.sl && (t ? y.ma.startsWith(t) : LOCSL[S.locSl][1](y))).sort((a, b) => b.sl.buoc - a.sl.buoc || (pv(a) >= 50) - (pv(b) >= 50) || pv(a) - pv(b) || b.gtgd - a.gtgd);
+  const pv = y => y.sl.pb && y.sl.pb.phan_vi != null ? y.sl.pb.phan_vi : 101, t = S.tim, ds = S.d.ds.filter(y => y.sl && (t ? y.ma.startsWith(t) : LOCSL[S.locSl][1](y) && (!S.nd || coTot(y)) && (!S.toi || y.toi))).sort((a, b) => b.sl.buoc - a.sl.buoc || (pv(a) >= 50) - (pv(b) >= 50) || pv(a) - pv(b) || b.gtgd - a.gtgd);
   document.querySelectorAll("[data-loc]").forEach(n => n.setAttribute("aria-pressed", String(!t && n.dataset.loc === S.locSl)));
-  $("bang").replaceChildren(...ds.length ? [tomBi(ds.map(y => y.sl)), ...ds.map(theSl)] : [e("p", {class: "mo"}, t ? "Không có mã nào bắt đầu bằng " + t + "." : "Không có mã nào ở nhóm này.")]);
+  $("bang").replaceChildren(...ds.length ? [tomBi(ds.map(y => y.sl)), ...ds.map(theSl)] : [e("p", {class: "mo"}, t ? "Không có mã nào bắt đầu bằng " + t + "." : "Không có mã nào ở nhóm này" + (S.nd ? " có nhận định tích cực." : "."))]);
 }
 const docSl = () => e("details", {}, e("summary", {}, "Cách đọc"),
   e("p", {}, "Máy lọc 3 bước: giao dịch từ 5 tỷ đồng/phiên; P/B không đắt hơn 80% số ngày trong 5 năm; xu hướng là Up hoặc Đang hồi. Mã qua 3 bước là danh sách để bạn đọc kỹ, không phải khuyến nghị mua."),
   e("p", {}, "Chấm trên là kháng cự, chấm dưới là hỗ trợ, tính từ Dual-Phase Reversal trên nến đã đóng. Gần là cách giá không quá 5%, xa là từ 20%. Nến đóng cửa xuyên qua thì chấm mất, khi đó ghi “hiện không có”."),
   e("p", {}, "Thử từ năm 2014: trong 60 phiên sau khi giá đến gần, chấm bị xuyên qua ở 52–62% số lần. Chấm bi, đếm 9, đếm 13, SC và thời điểm chỉ để tham khảo, không loại mã."),
+  e("p", {}, "Nhận định lấy từ báo cáo sâu và bản tin trong 30 ngày gần nhất, chỉ để tham khảo, không làm mã qua hay dừng. Bản gốc báo cáo đọc trên máy tính. Nhận định chỉ mới khi bạn đẩy từ máy tính."),
   e("p", {}, "Chốt mã, ghi mua bán, thử quá khứ và đọc báo cáo làm trên máy tính. Giá và P/B của VNDirect, có thể lệch chút so với TradingView."));

@@ -1,10 +1,12 @@
 """Tải giá, tính chỉ báo và in kết quả JSON ra stdout cho khoa.mjs mã hóa.
 
-Danh sách mã lấy từ biến môi trường DANH_SACH. Nhật ký GitHub của kho công khai ai cũng đọc được,
+Danh sách mã lấy từ biến môi trường DANH_SACH (mã theo dõi) và MA_THEM; câu tóm tắt nhận định từ NHAN_DINH. Nhật ký GitHub của kho công khai ai cũng đọc được,
 nên không bao giờ in mã cổ phiếu hay kết quả ra stderr.
 """
+import base64
 import concurrent.futures as cf
 import datetime as dt
+import gzip
 import json
 import os
 import re
@@ -82,24 +84,35 @@ def sang_loc(gia, ma, ke, cuoi, nay):
         return {m: gon(x) for m in ma if (x := s.lay(m, ke, cuoi))}
 
 
+def nhan_dinh():
+    goi = os.environ.get("NHAN_DINH", "").strip()
+    try:
+        return json.loads(gzip.decompress(base64.b64decode(goi))) if goi else {}
+    except (OSError, ValueError, EOFError):
+        print("NHAN_DINH không đọc được, bỏ qua", file=sys.stderr)
+        return {}
+
+
 def main():
-    ma, nay = danh_sach(os.environ.get("DANH_SACH", "")), dt.datetime.now(VN)
-    if not ma:
+    cua_toi, nay = danh_sach(os.environ.get("DANH_SACH", "")), dt.datetime.now(VN)
+    if not cua_toi:
         dung("chưa có danh sách mã (secret DANH_SACH)")
+    ma = list(dict.fromkeys([*cua_toi, *danh_sach(os.environ.get("MA_THEM", ""))]))
     den = (nay.date() if nay.time() >= dt.time(15, 15) else nay.date() - dt.timedelta(days=1)).isoformat()
     with cf.ThreadPoolExecutor(6) as nhom:
         gia = dict(zip([C.CHI_SO, *ma], nhom.map(lambda m: tai(m, den), [C.CHI_SO, *ma])))
     hong = [v for v in gia.values() if isinstance(v, str)]
-    # Thiếu giá thì giữ nguyên trang cũ, không đăng bảng khuyết
-    if hong or not gia[C.CHI_SO]:
+    # Thiếu giá mã theo dõi, hoặc hỏng trên 5 mã, thì giữ nguyên trang cũ. Ít hơn thì ghi vào dòng "Không có giá"
+    if any(isinstance(gia[m], str) for m in (C.CHI_SO, *cua_toi)) or len(hong) > 5 or not gia[C.CHI_SO]:
         dung(f"không tải được giá của {len(hong) or 1} mã ({', '.join(sorted(set(hong))) or 'không có dữ liệu chỉ số'})")
-    cuoi = gia[C.CHI_SO][-1][0]
+    gia = {m: [] if isinstance(d, str) else d for m, d in gia.items()}
+    cuoi, nd = gia[C.CHI_SO][-1][0], nhan_dinh()
     ke = phien_sau(cuoi)
     sl = sang_loc(gia, ma, ke, cuoi, nay)
-    ds = [{"ma": m, "ngay": x["ngay"], "gia": x["gia_dong"], "gtgd": x["gtgd"], "sl": x} for m, x in sl.items()]
+    ds = [{"ma": m, "ngay": x["ngay"], "gia": x["gia_dong"], "gtgd": x["gtgd"], "toi": m in cua_toi, "nd": nd.get(m), "sl": x} for m, x in sl.items()]
     json.dump({"den": cuoi, "tao_luc": nay.strftime("%Y-%m-%d %H:%M"), "ds": ds,
                "thieu": [m for m in ma if m not in sl]}, sys.stdout, ensure_ascii=False)
-    print(f"Xong: {len(ds)}/{len(ma)} mã, giá đến {cuoi}", file=sys.stderr)
+    print(f"Xong: {len(ds)}/{len(ma)} mã, {sum(bool(x['nd']) for x in ds)} mã có nhận định, giá đến {cuoi}", file=sys.stderr)
 
 
 if __name__ == "__main__":
