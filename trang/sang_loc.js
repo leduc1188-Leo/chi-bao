@@ -80,7 +80,7 @@ function nhanNd(y) {
 function oNd(y) {
   if (!y.nd) return null;
   const bt = btGan(y), n = (c, s) => e("span", {class: "nhan " + c}, s);
-  const ds = [...y.nd.bc.map(b => { const cu = b[3] || b[2], tuoi = cu ? cachNgay(cu) : 0; return e("div", {}, n(b[0], HUONG[b[0]]), " ", e("b", {}, b[1]), e("span", {class: "mo"}, " · " + (b[2] ? "lập " + ngay(b[2]) : "không ghi ngày") + (tuoi > 30 ? ", số liệu đã " + tuoi + " ngày" : "")), " · " + b[4], duoiCl(y, b) && [" ", n("tranh", "Giá dưới mức cắt lỗ " + so(b[5]) + " đ")]); }),
+  const ds = [...y.nd.bc.map(b => { const cu = b[3] || b[2], tuoi = cu ? cachNgay(cu) : 0; return e("div", {}, n(b[0], HUONG[b[0]]), " ", e("b", {}, b[1]), e("span", {class: "mo"}, " · " + (b[2] ? "lập " + ngay(b[2]) : "không ghi ngày") + (tuoi > 30 ? ", số liệu đã " + tuoi + " ngày" : "")), " · " + b[4], duoiCl(y, b) && [" ", n("tranh", "Giá dưới mức cắt lỗ " + so(b[5]) + " đ")], b[6] && e("div", {class: "mo"}, "Lưu ý: " + b[6])); }),
     ...bt.map(b => e("div", {}, n(b[0], SAC[b[0]]), " ", e("b", {}, "Bản tin " + CA[b[1].slice(11)] + " " + ngay(b[1].slice(0, 10))), " · " + b[2]))];
   return ds.length > 0 && e("details", {}, e("summary", {}, "Báo cáo và bản tin (" + ds.length + ")"), e("div", {class: "nd"}, ds));
 }
